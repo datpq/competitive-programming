@@ -1,53 +1,64 @@
 #include <bits/stdc++.h>
+
 using namespace std;
 
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-
-    int T, k;
-    if (!(cin >> T >> k)) return 0;
-    while (T--) {
-        int N;
-        string S;
-        cin >> N >> S;
-        int L = 3 * N;
-        if (N % 2 == 1) {
-            cout << -1 << '\n';
-            continue;
-        }
-        if (S.substr(0, L / 2) == S.substr(L / 2)) {
-            cout << 1 << '\n';
-            for (int i = 0; i < L; ++i) {
-                if (i) cout << ' ';
-                cout << 1;
-            }
-            cout << '\n';
-            continue;
-        }
-        vector<int> ans(L, 2);
-        int halfBlocks = N / 2;
-        for (int i = 0; i < halfBlocks; ++i) {
-            string a = S.substr(3 * i, 3);
-            string b = S.substr(3 * (i + halfBlocks), 3);
-            auto has = [&](const string& x, const string& y) {
-                return (a == x && b == y) || (a == y && b == x);
-            };
-            char d;
-            if (has("COW", "WCO")) d = 'W';
-            else if (has("OWC", "WCO")) d = 'O';
-            else d = 'C';
-            for (int j = 0; j < 3; ++j) {
-                if (a[j] == d) ans[3 * i + j] = 1;
-                if (b[j] == d) ans[3 * (i + halfBlocks) + j] = 1;
-            }
-        }
-        cout << 2 << '\n';
-        for (int i = 0; i < L; ++i) {
-            if (i) cout << ' ';
-            cout << ans[i];
-        }
-        cout << '\n';
+void solve() {
+    int n; cin >> n;
+    string s; cin >> s;
+    if (n%2==1) {
+        cout << "-1\n"; return;
     }
+    bool good = true;
+    for(int i=0; i<3*n/2; i++) {
+        if (s[i] != s[i+3*n/2]) {
+            good = false; break;
+        }
+    }
+    if (good) {
+        cout << "1\n";
+        for (int i=0; i<3*n; i++) {
+            cout << 1;
+            if (i != 3*n-1) cout << " ";
+        }
+        cout << "\n"; return;
+    }
+    vector<int> a, b;
+    for(int i=0; i<3*n/2; i+=3) {
+        int j=i+3*n/2;
+        vector<int> toA, toB;
+        if (s[i] == s[j]) {
+            toA = {i, i+1, i+2, j, j+1, j+2};
+        } else if (s[i] == s[j+1]) {
+            toA = {i, i+1, j+1, j+2};
+            toB = {i+2, j};
+        } else if (s[i] == s[j+2]) {
+            toA = {i, j+2};
+            toB = {i+1, i+2, j, j+1};
+        }
+        for(auto x: toA) a.push_back(x);
+        for(auto x: toB) b.push_back(x);
+    }
+    sort(a.begin(), a.end());
+    sort(b.begin(), b.end());
+    int aIdx=0, bIdx=0;
+    cout << "2\n";
+    for(int i=0; i<3*n; i++) {
+        if (aIdx < a.size() && a[aIdx] == i) {
+            cout << 1;
+            aIdx++;
+        } else if (bIdx < b.size() && b[bIdx] == i) {
+            cout << 2;
+            bIdx++;
+        }
+        if (i != 3*n-1) cout << " ";
+    }
+    cout << "\n";
+}
+
+signed main() {
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    int t, k; cin >> t >> k;
+    while(t--) solve();
     return 0;
 }
